@@ -125,33 +125,15 @@ h2 em {
 .gallery-item {
   grid-column: span 6;
   margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
   cursor: zoom-in;
-}
-
-.gallery-item:nth-child(4n + 2),
-.gallery-item:nth-child(4n + 3) {
-  grid-column: span 6;
-  margin-top: 0;
-}
-
-.gallery-item:nth-child(4n + 2) {
-  grid-column-start: auto;
-}
-
-.gallery-item:nth-child(4n + 3) {
-  grid-column: auto / span 6;
-}
-
-.gallery-item:nth-child(4n) {
-  grid-column: auto / span 6;
-  margin-top: 0;
 }
 
 .gallery-item img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  height: auto;
+  height: 100%;
   object-fit: cover;
   object-position: center;
   background: #e7e4dc;

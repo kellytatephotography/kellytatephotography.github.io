@@ -145,8 +145,6 @@
   document.title = config.pageTitle || document.title;
   document.querySelector(".wordmark").innerHTML =
     `${escapeHTML(config.photographerName || "YOUR NAME")}<span> / PHOTOGRAPHY</span>`;
-  document.querySelector(".site-footer").firstElementChild.textContent =
-    `© ${new Date().getFullYear()} ${config.photographerName || "Kelly Tate Photography"}`;
   document.getElementById("year").textContent = new Date().getFullYear();
   const email = config.contactEmail || "";
   const contact = document.getElementById("contact-link");

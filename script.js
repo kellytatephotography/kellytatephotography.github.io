@@ -10,11 +10,12 @@
   let photos = [];
   let active = 0;
 
-  const cleanName = (filename) => filename
-    .replace(/\.[^.]+$/, "")
-    .replace(/[-_]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const cleanName = (filename) =>
+    filename
+      .replace(/\.[^.]+$/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
 
   function repositoryDetails() {
     let owner = config.githubOwner;
@@ -70,12 +71,22 @@
     lightboxCount.textContent = `${String(active + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
     if (!dialog.open) dialog.showModal();
   }
-  function movePhoto(direction) { openPhoto(active + direction); }
+  function movePhoto(direction) {
+    openPhoto(active + direction);
+  }
 
-  document.querySelector(".lightbox-close").addEventListener("click", () => dialog.close());
-  document.querySelector(".lightbox-prev").addEventListener("click", () => movePhoto(-1));
-  document.querySelector(".lightbox-next").addEventListener("click", () => movePhoto(1));
-  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  document
+    .querySelector(".lightbox-close")
+    .addEventListener("click", () => dialog.close());
+  document
+    .querySelector(".lightbox-prev")
+    .addEventListener("click", () => movePhoto(-1));
+  document
+    .querySelector(".lightbox-next")
+    .addEventListener("click", () => movePhoto(1));
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") movePhoto(-1);
     if (event.key === "ArrowRight") movePhoto(1);
@@ -85,41 +96,74 @@
     const repo = repositoryDetails();
     if (!repo) {
       count.textContent = "SETUP REQUIRED";
-      showMessage("Add your GitHub username and repository name to config.js, then publish the site. See README.md for the two-minute setup.");
+      showMessage(
+        "Add your GitHub username and repository name to config.js, then publish the site. See README.md for the two-minute setup.",
+      );
       return;
     }
     const folder = (config.imageFolder || "images").replace(/^\/|\/$/g, "");
     const api = `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/contents/${folder}`;
     try {
-      const response = await fetch(api, { headers: { Accept: "application/vnd.github+json" } });
-      if (!response.ok) throw new Error(response.status === 404 ? "The image folder or repository could not be found." : `GitHub returned ${response.status}.`);
+      const response = await fetch(api, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!response.ok)
+        throw new Error(
+          response.status === 404
+            ? "The image folder or repository could not be found."
+            : `GitHub returned ${response.status}.`,
+        );
       const entries = await response.json();
       photos = entries
-        .filter(item => item.type === "file" && supported.test(item.name))
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
-        .map(item => ({ url: item.download_url, caption: cleanName(item.name) }));
+        .filter((item) => item.type === "file" && supported.test(item.name))
+        .sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          }),
+        )
+        .map((item) => ({
+          url: item.download_url,
+          caption: cleanName(item.name),
+        }));
       if (!photos.length) {
         count.textContent = "0 PHOTOGRAPHS";
-        showMessage(`No photographs found yet. Add JPG, PNG, WebP, GIF, or AVIF files to the "${folder}" folder in your repository.`);
+        showMessage(
+          `No photographs found yet. Add JPG, PNG, WebP, GIF, or AVIF files to the "${folder}" folder in your repository.`,
+        );
         return;
       }
       renderGallery();
     } catch (error) {
       count.textContent = "UNABLE TO LOAD";
-      showMessage(`${error.message} Check that the repository is public and that the "${folder}" folder exists. You can also check the browser console for details.`);
+      showMessage(
+        `${error.message} Check that the repository is public and that the "${folder}" folder exists. You can also check the browser console for details.`,
+      );
     }
   }
 
   document.title = config.pageTitle || document.title;
-  document.querySelector(".wordmark").innerHTML = `${escapeHTML(config.photographerName || "YOUR NAME")}<span> / PHOTOGRAPHY</span>`;
-  document.querySelector(".site-footer span").textContent = `© ${new Date().getFullYear()} ${config.photographerName || "YOUR NAME"}`;
+  document.querySelector(".wordmark").innerHTML =
+    `${escapeHTML(config.photographerName || "YOUR NAME")}<span> / PHOTOGRAPHY</span>`;
+  document.querySelector(".site-footer").firstElementChild.textContent =
+    `© ${new Date().getFullYear()} ${config.photographerName || "Kelly Tate Photography"}`;
   document.getElementById("year").textContent = new Date().getFullYear();
   const email = config.contactEmail || "";
   const contact = document.getElementById("contact-link");
   if (email && email !== "hello@example.com") contact.href = `mailto:${email}`;
   else contact.href = "mailto:hello@example.com";
   function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    return String(value).replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[char],
+    );
   }
   loadPhotos();
 })();

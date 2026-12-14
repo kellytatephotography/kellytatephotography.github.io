@@ -42,21 +42,18 @@
   function renderGallery() {
     gallery.innerHTML = "";
     count.textContent = `${String(photos.length).padStart(2, "0")} PHOTOGRAPHS`;
+
     photos.forEach((photo, index) => {
       const figure = document.createElement("figure");
       figure.className = "gallery-item";
+
       const img = document.createElement("img");
       img.src = photo.url;
-      img.alt = photo.caption;
+      img.alt = "";
       img.loading = index < 2 ? "eager" : "lazy";
       img.decoding = "async";
-      const caption = document.createElement("figcaption");
-      const title = document.createElement("span");
-      title.textContent = photo.caption;
-      const number = document.createElement("span");
-      number.textContent = String(index + 1).padStart(2, "0");
-      caption.append(title, number);
-      figure.append(img, caption);
+
+      figure.appendChild(img);
       figure.addEventListener("click", () => openPhoto(index));
       gallery.appendChild(figure);
     });

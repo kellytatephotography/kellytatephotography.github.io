@@ -64,7 +64,7 @@
     const photo = photos[active];
     lightboxImage.src = photo.url;
     lightboxImage.alt = photo.caption;
-    lightboxCaption.textContent = photo.caption;
+    lightboxCaption.textContent = "";
     lightboxCount.textContent = `${String(active + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
     if (!dialog.open) dialog.showModal();
   }
